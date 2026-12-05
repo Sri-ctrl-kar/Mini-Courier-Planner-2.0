@@ -423,28 +423,11 @@ browser before capturing.
 
 ## 🙏 Acknowledgement
 
-This project **extends an existing starting repository**:
-[rahulmldevai-cyber/Mini-Courier-Planner](https://github.com/rahulmldevai-cyber/Mini-Courier-Planner).
-That repository supplied the original academic foundation, which is kept intact here: the `Parcel` model and
-dataset generator, the custom Merge Sort, the 2D 0/1 Knapsack DP with its DP-table printout, Dijkstra's
-algorithm, the Nearest-Neighbor TSP, the console pipeline in `main.py`, the stage benchmark, the
-`small.json` / `large.json` datasets, and the algorithm analysis that `report.md` is adapted from.
+## 🙏 Acknowledgement
 
-The ideas of comparing a 1D Knapsack, validating against brute force and the benchmarking approach were
-inspired by the academic reference
-[manpreetkaur292006-design/Mini-Courier-Planner-DAA](https://github.com/manpreetkaur292006-design/Mini-Courier-Planner-DAA).
-No code was copied from it.
+Mini Courier Planner 2.0 is an individual capstone project developed by **Srikar Rayaprolu**. It builds upon the original [Mini Courier Planner](https://github.com/rahulmldevai-cyber/Mini-Courier-Planner), which provided the initial project foundation.
 
-**My modifications in version 2.0 (Srikar Rayaprolu):**
-- Streamlit dashboard with seven pages, dark navy/cyan theme and branding (`app.py`, `assets/`, `.streamlit/`).
-- 1D space-optimised Knapsack DP, refactor of the 2D DP into table-building and reconstruction steps, input validation.
-- 2-Opt route improvement, route expansion and an optional `--two-opt` flag in the console pipeline.
-- Stability fix in Merge Sort: the merge step now takes the left element when keys are completely equal (the original took the right one). Outputs on the project datasets are unchanged.
-- Dijkstra now raises a clear error for an unknown start node.
-- Timed reusable pipeline (`planner.py`), parcel workspace with CRUD, JSON persistence and exports (`store.py`).
-- Application validation checks (`validation.py`, 79 checks in 6 suites): brute force, Floyd–Warshall reference, route validator, 2-Opt monotonicity.
-- Comparative benchmark suite with averages, medians and `tracemalloc` memory (`benchmark.py`).
-- pytest suite (77 tests) with an on-demand pytest runner in the dashboard, real application screenshots and this documentation.
+The original repository and its contributors are acknowledged for their foundational work. The modifications, additional features, algorithm enhancements, testing, interface improvements and documentation developed for version 2.0 represent my contributions to this project.
 
 ## 📄 License
 

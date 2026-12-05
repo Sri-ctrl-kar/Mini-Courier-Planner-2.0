@@ -11,8 +11,8 @@
 > 0/1 Knapsack DP, Dijkstra, Nearest-Neighbor TSP) that this project inherits from its original starting
 > repository, and the text is adapted from that project's documentation (see Section 6). Sections 3.1-3.3
 > are historical results from that earlier work; Section 3.4 contains the current measurements for this
-> submission. The version 2.0 additions (1D Knapsack, 2-Opt, the validation
-> suite, the Streamlit dashboard) and the benchmarks measured for this submission are documented in the
+> submission. The version 2.0 additions (1D Knapsack, 2-Opt, the application
+> validation checks, the pytest suite, the Streamlit dashboard) and the benchmarks measured for this submission are documented in the
 > root `README.md` and in `benchmarks/`.
 
 ---

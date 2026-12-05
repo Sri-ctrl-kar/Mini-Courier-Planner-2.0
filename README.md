@@ -5,7 +5,7 @@
 Mini Courier Planner 2.0 is a courier dispatch planner built around classical algorithms from
 *Design and Analysis of Algorithms*. It decides **which parcels to load** onto a vehicle of limited
 capacity and **in which order to deliver them**, then shows the whole process in an interactive
-Streamlit dashboard with performance benchmarks and a correctness validation suite.
+Streamlit dashboard with performance benchmarks, a pytest suite and application validation checks.
 
 All core algorithms (Merge Sort, 0/1 Knapsack DP, Dijkstra, Nearest-Neighbor TSP and 2-Opt) are
 implemented by hand in Python. No sorting, optimisation or graph library is used inside the pipeline.
@@ -153,7 +153,7 @@ Mini-Courier-Planner-2.0/
 │   ├── tsp.py                     # Nearest-Neighbor, 2-Opt, route expansion
 │   ├── planner.py                 # Timed dispatch pipeline used by the dashboard
 │   ├── store.py                   # Workspace: CRUD, validation, JSON persistence, exports
-│   ├── validation.py              # Correctness validation suite
+│   ├── validation.py              # Application validation checks (79)
 │   ├── pytest_runner.py           # Runs pytest on demand for the dashboard
 │   ├── benchmark.py               # Stage benchmarks + comparative suite
 │   ├── main.py                    # Original console pipeline
@@ -263,8 +263,9 @@ their error, and the full pytest output is available in an expandable panel.
 python -m pytest -v
 ```
 
-The suite has **77 tests** in eight files. All 77 passed in the latest run, both from the terminal
-(`77 passed in 7.68s`) and through the dashboard's runner (`77 passed in 7.75s`):
+The suite has **77 tests** in eight files. All 77 passed in the recorded runs, both from the terminal
+(`77 passed in 7.68s`) and through the dashboard's runner (`77 passed in 7.75s`). Run time varies
+slightly from run to run:
 
 | File | Tests | Covers |
 |---|---:|---|
@@ -272,7 +273,7 @@ The suite has **77 tests** in eight files. All 77 passed in the latest run, both
 | `test_knapsack.py` | 30 | Textbook case, empty input, invalid weights and capacity, capacity limit, reconstruction, 1D = 2D (15 cases), brute-force agreement, original dataset results unchanged |
 | `test_graph_routes.py` | 16 | Dijkstra vs Floyd–Warshall, unreachable nodes, route validity with and without 2-Opt, original distances preserved, 2-Opt monotonicity (25 instances), validator detects broken routes, route continuity, empty dispatch |
 | `test_store.py` | 9 | Parcel CRUD, duplicate IDs, invalid weights/deadline/destination, JSON round trip, rejecting duplicate IDs on load, CSV/JSON export |
-| `test_validation_benchmark_pipeline.py` | 4 | Full validation suite, quick benchmark run, original CLI pipeline (small, large, `--two-opt`), validation CLI |
+| `test_validation_benchmark_pipeline.py` | 4 | Full application validation run, quick benchmark run, original CLI pipeline (small, large, `--two-opt`), validation CLI |
 | `test_app.py` | 3 | All seven dashboard pages render without exceptions; 2-Opt toggle and capacity slider; the pytest section waits for its button and is labelled separately from the validation checks |
 | `test_greedy_claim.py` | 4 | Reproduces the greedy vs optimal Knapsack ratio documented in `report.md` (124 / 129 on `small.json`) and shows plain density greedy has no constant-factor guarantee |
 | `test_pytest_runner.py` | 5 | The dashboard's pytest runner, run against temporary test folders: all passed; failures, errors and skips counted and named; no tests collected; timeout; missing interpreter |
@@ -281,7 +282,7 @@ The suite has **77 tests** in eight files. All 77 passed in the latest run, both
 
 Output of `python -m courier_planner.validation` (also shown in the dashboard under *Application Validation Checks*):
 
-| Validation | Tests | Passed | Failed | Reference used |
+| Validation suite | Checks | Passed | Failed | Reference used |
 |---|---:|---:|---:|---|
 | Merge Sort correctness | 17 | 17 | 0 | Hand-checked orderings, stability check, `sorted()` as a test oracle |
 | 2D vs 1D Knapsack equivalence | 9 | 9 | 0 | The two DP formulations (n = 0…500) |
@@ -441,7 +442,7 @@ No code was copied from it.
 - Stability fix in Merge Sort: the merge step now takes the left element when keys are completely equal (the original took the right one). Outputs on the project datasets are unchanged.
 - Dijkstra now raises a clear error for an unknown start node.
 - Timed reusable pipeline (`planner.py`), parcel workspace with CRUD, JSON persistence and exports (`store.py`).
-- Validation suite (`validation.py`): brute force, Floyd–Warshall reference, route validator, 2-Opt monotonicity.
+- Application validation checks (`validation.py`, 79 checks in 6 suites): brute force, Floyd–Warshall reference, route validator, 2-Opt monotonicity.
 - Comparative benchmark suite with averages, medians and `tracemalloc` memory (`benchmark.py`).
 - pytest suite (77 tests) with an on-demand pytest runner in the dashboard, real application screenshots and this documentation.
 

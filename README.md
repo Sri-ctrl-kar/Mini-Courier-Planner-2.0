@@ -67,7 +67,7 @@ sent out. The planner must:
 | Route Planner & 2-Opt | Nearest-Neighbor route and 2-Opt route drawn side by side on the road graph, distance improvement and a leg-by-leg plan |
 | Capacity Analytics | Utilisation, an optimal-priority vs capacity curve (one 1D-DP pass), payload by deadline, a what-if capacity table |
 | Delivery Manifest | Stop-by-stop manifest in route order, delivery status updates, manifest CSV, parcel CSV and workspace JSON export |
-| Algorithm Analytics | Complexity table, live stage timings, the four comparative benchmarks and an **Algorithm Validation** tab |
+| Algorithm Analytics | Complexity table, live stage timings, the four comparative benchmarks and an **Algorithm Validation** tab that shows both testing systems: on-demand **Automated Pytest Results** (*Run Pytest Tests* button) and the live **Application Validation Checks** |
 
 **Data handling**
 - Workspace persisted as JSON (`workspace/workspace.json`, created on first run; the original `data/*.json` files are never modified).
@@ -154,6 +154,7 @@ Mini-Courier-Planner-2.0/
 │   ├── planner.py                 # Timed dispatch pipeline used by the dashboard
 │   ├── store.py                   # Workspace: CRUD, validation, JSON persistence, exports
 │   ├── validation.py              # Correctness validation suite
+│   ├── pytest_runner.py           # Runs pytest on demand for the dashboard
 │   ├── benchmark.py               # Stage benchmarks + comparative suite
 │   ├── main.py                    # Original console pipeline
 │   ├── data/
@@ -165,7 +166,7 @@ Mini-Courier-Planner-2.0/
 │   ├── benchmark_run.log          # Console output of the benchmark run
 │   ├── benchmark_comparison.png   # Charts A–D
 │   └── knapsack_2d_vs_1d.png      # 2D vs 1D memory chart
-├── tests/                         # pytest suite (71 tests)
+├── tests/                         # pytest suite (77 tests)
 ├── screenshots/                   # Real screenshots of the running app
 ├── report.md, runtime.png         # Original report and stage-runtime chart
 ├── requirements.txt
@@ -241,11 +242,29 @@ python -m courier_planner.benchmark
 
 ## 🧪 Testing
 
+The project has **two separate testing systems**. They measure different things, so their counts are
+different and should not be added together.
+
+| | Automated pytest tests | Application validation checks |
+|---|---|---|
+| **What** | Developer test suite in `tests/` | Algorithm correctness checks in `courier_planner/validation.py` |
+| **Checks** | Algorithms, edge cases, data store, JSON persistence, CLI pipeline, benchmarks and the dashboard itself | The algorithms only, against independent references (brute force, Floyd–Warshall, route rules) |
+| **Run from the terminal** | `python -m pytest -v` | `python -m courier_planner.validation` |
+| **In the dashboard** | *Algorithm Validation* tab → **Automated Pytest Results** → **Run Pytest Tests** button. Runs pytest in a separate process with the current Python interpreter (5-minute timeout), only when clicked | *Algorithm Validation* tab → **Application Validation Checks**. Runs automatically when the tab opens |
+| **Count** | 77 tests in 8 files | 79 checks in 6 suites |
+
+In the dashboard, the pytest counts (total, passed, failed, skipped) and time are read from pytest's own
+JUnit XML report for that run; nothing is stored or hardcoded. Failed tests are listed with the first line of
+their error, and the full pytest output is available in an expandable panel.
+
+### Automated pytest tests
+
 ```bash
 python -m pytest -v
 ```
 
-The suite has **71 tests** in seven files, and all 71 passed in the latest run (`71 passed in 6.98s`):
+The suite has **77 tests** in eight files. All 77 passed in the latest run, both from the terminal
+(`77 passed in 7.68s`) and through the dashboard's runner (`77 passed in 7.75s`):
 
 | File | Tests | Covers |
 |---|---:|---|
@@ -254,12 +273,13 @@ The suite has **71 tests** in seven files, and all 71 passed in the latest run (
 | `test_graph_routes.py` | 16 | Dijkstra vs Floyd–Warshall, unreachable nodes, route validity with and without 2-Opt, original distances preserved, 2-Opt monotonicity (25 instances), validator detects broken routes, route continuity, empty dispatch |
 | `test_store.py` | 9 | Parcel CRUD, duplicate IDs, invalid weights/deadline/destination, JSON round trip, rejecting duplicate IDs on load, CSV/JSON export |
 | `test_validation_benchmark_pipeline.py` | 4 | Full validation suite, quick benchmark run, original CLI pipeline (small, large, `--two-opt`), validation CLI |
-| `test_app.py` | 2 | All seven dashboard pages render without exceptions; 2-Opt toggle and capacity slider |
+| `test_app.py` | 3 | All seven dashboard pages render without exceptions; 2-Opt toggle and capacity slider; the pytest section waits for its button and is labelled separately from the validation checks |
 | `test_greedy_claim.py` | 4 | Reproduces the greedy vs optimal Knapsack ratio documented in `report.md` (124 / 129 on `small.json`) and shows plain density greedy has no constant-factor guarantee |
+| `test_pytest_runner.py` | 5 | The dashboard's pytest runner, run against temporary test folders: all passed; failures, errors and skips counted and named; no tests collected; timeout; missing interpreter |
 
-### Algorithm validation results
+### Application validation checks
 
-Output of `python -m courier_planner.validation` (also shown in the dashboard's *Algorithm Validation* tab):
+Output of `python -m courier_planner.validation` (also shown in the dashboard under *Application Validation Checks*):
 
 | Validation | Tests | Passed | Failed | Reference used |
 |---|---:|---:|---:|---|
@@ -423,7 +443,7 @@ No code was copied from it.
 - Timed reusable pipeline (`planner.py`), parcel workspace with CRUD, JSON persistence and exports (`store.py`).
 - Validation suite (`validation.py`): brute force, Floyd–Warshall reference, route validator, 2-Opt monotonicity.
 - Comparative benchmark suite with averages, medians and `tracemalloc` memory (`benchmark.py`).
-- pytest suite (71 tests), real application screenshots and this documentation.
+- pytest suite (77 tests) with an on-demand pytest runner in the dashboard, real application screenshots and this documentation.
 
 ## 📄 License
 

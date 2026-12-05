@@ -22,6 +22,7 @@ import streamlit as st
 from courier_planner.knapsack import dp_cell_counts, knapsack_1d_profile, solve_knapsack_1d
 from courier_planner.parcels import Parcel
 from courier_planner.planner import DEPOT, DispatchResult, run_dispatch
+from courier_planner.pytest_runner import DEFAULT_TIMEOUT_S, run_pytest
 from courier_planner.store import DATASETS, STATUSES, Workspace
 from courier_planner.validation import run_all_validations, validate_route
 
@@ -761,7 +762,67 @@ def page_analytics() -> None:
         render_validation()
 
 
+def system_header(title: str, note: str, chip: str) -> None:
+    st.markdown(f'<div class="sys-head"><div><div class="sys-title">{esc(title)}</div>'
+                f'<div class="section-note">{esc(note)}</div></div><span class="chip on">{esc(chip)}</span></div>',
+                unsafe_allow_html=True)
+
+
+def render_pytest_section() -> None:
+    """Automated pytest suite: executed only when the user clicks the button."""
+    system_header("Automated Pytest Results",
+                  "Developer test suite in tests/, executed with pytest in a separate process. "
+                  "It runs only when you click the button - never automatically on page load.",
+                  "pytest · tests/")
+    b1, b2 = st.columns([1, 4])
+    clicked = b1.button("Run Pytest Tests", type="primary", width="stretch")
+    if clicked:
+        with st.spinner("Running the pytest suite…"):
+            st.session_state.pytest_result = run_pytest(ROOT, "tests", timeout_s=DEFAULT_TIMEOUT_S)
+    res = st.session_state.get("pytest_result")
+    if res is None:
+        b2.markdown('<div class="section-note" style="padding-top:0.55rem">Not run yet in this session. '
+                    'Results are read from pytest\'s own report.</div>', unsafe_allow_html=True)
+        return
+    b2.markdown(f'<div class="section-note" style="padding-top:0.55rem">Last run: {esc(res["timestamp"])} · '
+                f'<code>{esc(res.get("command", "python -m pytest tests"))}</code></div>', unsafe_allow_html=True)
+
+    status = res["status"]
+    if status == "passed":
+        cls, badge, text = "", "ALL TESTS PASSED", f'{res["passed"]} of {res["total"]} pytest tests passed.'
+    elif status == "failed":
+        cls, badge, text = "fail", "SOME TESTS FAILED", f'{res["failed"]} of {res["total"]} pytest tests failed.'
+    else:
+        cls, badge, text = "fail", "TEST EXECUTION ERROR", res.get("message") or "pytest did not complete."
+    if res.get("summary"):
+        text += f' pytest console summary: “{res["summary"]}”'
+    st.markdown(f'<div class="val-banner {cls}"><span class="badge {"pass" if status == "passed" else "fail"}">'
+                f'{badge}</span><span>{esc(text)}</span></div>', unsafe_allow_html=True)
+
+    dur = res.get("duration_s")
+    kpi_grid([("Total Tests", res["total"], "", "collected by pytest", False),
+              ("Passed", res["passed"], "", "this run", status == "passed"),
+              ("Failed", res["failed"], "", f'incl. {res["errors"]} errors' if res["errors"] else "failures + errors",
+               False),
+              ("Skipped", res["skipped"], "", "marked skip / xfail", False),
+              ("Execution Time", f"{dur:.2f}" if dur is not None else "–", "s",
+               f'JUnit report time · {res["wall_s"]:.1f} s wall clock' if res.get("wall_s") is not None else "",
+               False)], "five")
+
+    if res["problems"]:
+        section("Failed tests", "Test name and the first line of each failure or error")
+        st.dataframe(pd.DataFrame([{"Test": p_["test"], "Type": p_["kind"], "Error summary": p_["message"]}
+                                   for p_ in res["problems"]]), hide_index=True, width="stretch")
+    with st.expander("Detailed pytest output"):
+        st.code(res["output"] or "(no output captured)", language="text")
+
+
 def render_validation() -> None:
+    render_pytest_section()
+    system_header("Application Validation Checks",
+                  "Algorithm correctness checks in courier_planner/validation.py, executed by the application "
+                  "itself against independent references. Separate from the pytest suite above.",
+                  "validation.py · runs on tab open")
     reports = cached_validations()
     total = sum(r.total for r in reports)
     passed = sum(r.passed for r in reports)
@@ -773,7 +834,7 @@ def render_validation() -> None:
                 f'{len(reports)} validation suites. Inputs are reproducible (fixed seeds); every check executes the '
                 f'project\'s own implementations against an independent reference.</span></div>',
                 unsafe_allow_html=True)
-    kpi_grid([("Total tests", total, "", "6 validation suites", False),
+    kpi_grid([("Validation checks", total, "", f"{len(reports)} validation suites", False),
               ("Passed", passed, "", "verified this session", True),
               ("Failed", failed, "", "must be 0", False),
               ("Execution time", fmt_ms(t_ms), "ms", "whole suite", False)], "four")

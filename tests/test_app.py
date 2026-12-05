@@ -24,3 +24,13 @@ def test_two_opt_toggle_and_capacity(app):
     app.sidebar.slider[0].set_value(60).run()
     assert not app.exception
     assert app.session_state.ws.capacity == 60
+
+
+def test_pytest_section_waits_for_button(app):
+    app.sidebar.radio[0].set_value("Algorithm Analytics").run()
+    assert not app.exception
+    labels = [b.label for b in app.button]
+    assert "Run Pytest Tests" in labels
+    assert "pytest_result" not in app.session_state  # not executed on page load
+    text = " ".join(m.value for m in app.markdown)
+    assert "Automated Pytest Results" in text and "Application Validation Checks" in text

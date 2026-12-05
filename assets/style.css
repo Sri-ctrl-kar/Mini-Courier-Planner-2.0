@@ -106,3 +106,9 @@ section[data-testid="stSidebar"] [data-testid="stRadioOption"][data-selected="tr
 .stTabs [data-baseweb="tab"] { padding: 0.4rem 0.9rem; }
 div[data-testid="stExpander"] details { border-color: var(--line); border-radius: 10px; }
 .stDownloadButton button, .stButton button { border-radius: 8px; }
+
+/* Testing-system headers on the Algorithm Validation tab */
+.sys-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem;
+  border-left: 3px solid var(--cyan); padding: 0.1rem 0 0 0.75rem; margin: 0.4rem 0 0.7rem 0; }
+.sys-title { font-size: 1.12rem; font-weight: 700; color: var(--ink); }
+.sys-head .section-note { margin-bottom: 0; }

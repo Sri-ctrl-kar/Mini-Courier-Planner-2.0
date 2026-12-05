@@ -9,8 +9,9 @@
 
 > **Scope of this report.** Sections 1-5 analyse the four-stage algorithmic foundation (Merge Sort,
 > 0/1 Knapsack DP, Dijkstra, Nearest-Neighbor TSP) that this project inherits from its original starting
-> repository, and the text is adapted from that project's documentation (see Section 6). The figures in
-> Section 3 come from that earlier work. The version 2.0 additions (1D Knapsack, 2-Opt, the validation
+> repository, and the text is adapted from that project's documentation (see Section 6). Sections 3.1-3.3
+> are historical results from that earlier work; Section 3.4 contains the current measurements for this
+> submission. The version 2.0 additions (1D Knapsack, 2-Opt, the validation
 > suite, the Streamlit dashboard) and the benchmarks measured for this submission are documented in the
 > root `README.md` and in `benchmarks/`.
 
@@ -111,7 +112,12 @@ Dispatched Manifest & Route
 
 ## 3. Empirical Benchmark Results
 
-### 3.1 Experimental Configuration
+> **Historical vs current results.** Sections 3.1-3.3 reproduce the **historical** results recorded by the
+> original starting project on different hardware (Windows, Python 3.13.14). They are kept for reference only.
+> The **current** results for this submission, measured on 2026-12-05, are in Section 3.4. The two sets come
+> from different machines and should not be combined.
+
+### 3.1 Experimental Configuration (historical run)
 - **Hardware/OS:** Windows x86_64, Intel Core Architecture.
 - **Software:** Python 3.13.14 (CPython runtime), `time.perf_counter()` high-precision timing.
 - **Sample Trials:** 5 independent runs per problem size, reporting arithmetic mean latency.
@@ -119,7 +125,7 @@ Dispatched Manifest & Route
 
 ---
 
-### 3.2 Benchmark Latency Table
+### 3.2 Benchmark Latency Table (historical run)
 
 | Input Scale ($N$) | Nodes ($V$) | Vehicle Cap ($W$) | Merge Sort (ms) | 0/1 Knapsack (ms) | Dijkstra (ms) | TSP NN (ms) | Total Pipeline (ms) |
 | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
@@ -129,7 +135,7 @@ Dispatched Manifest & Route
 | **200** | 40 | 66 kg | 0.8432 ms | 3.1165 ms | 4.7645 ms | 0.1820 ms | **8.9062 ms** |
 | **500** | 100 | 166 kg | 1.9565 ms | 22.9689 ms | 41.5610 ms | 0.6082 ms | **67.0946 ms** |
 
-### Standard Pre-Generated Datasets
+### Standard Pre-Generated Datasets (historical run)
 
 | Dataset | Available Parcels | Delivered Parcels | Weight Used | Priority Score | Tour Distance | Total Runtime |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
@@ -138,10 +144,41 @@ Dispatched Manifest & Route
 
 ---
 
-### 3.3 Performance Observations
+### 3.3 Performance Observations (historical run)
 1. **Knapsack Bilinear Growth:** The knapsack execution time scaled from $0.065 \text{ ms}$ at $(N=10, W=25)$ to $22.97 \text{ ms}$ at $(N=500, W=166)$, closely matching the theoretical $O(N \cdot W)$ complexity curve.
 2. **Dijkstra Dominance on Large Graphs:** In the 500-parcel instance with 100 road junctions and 55 unique delivery stops, running multi-source Dijkstra took $41.56 \text{ ms}$, accounting for ~62% of the overall dispatch computation.
 3. **Efficiency of Nearest-Neighbor TSP:** Despite routing across 55 unique destinations, the Nearest-Neighbor tour assembly completed in just $0.61 \text{ ms}$ due to the $O(K^2)$ distance lookup structure.
+
+---
+
+### 3.4 Current Benchmark Results (Mini Courier Planner 2.0, measured 2026-12-05)
+
+**Methodology:** Linux container, Python 3.13.18, `time.perf_counter()`. Each figure is the arithmetic mean
+of 5 timed runs of the four algorithm stages. Datasets are loaded or generated before timing starts. Source:
+`benchmarks/benchmark_run.log`, produced by `python -m courier_planner.benchmark`.
+
+**Standard datasets**
+
+| Dataset | Parcels ($N$) | Nodes ($V$) | Capacity ($W$) | Merge Sort (ms) | 0/1 Knapsack (ms) | Dijkstra (ms) | TSP NN (ms) | Total Pipeline (ms) |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **`small.json`** | 10 | 8 | 25 kg | 0.0101 | 0.0252 | 0.0504 | 0.0082 | **0.0939** |
+| **`large.json`** | 500 | 100 | 150 kg | 0.6190 | 5.6685 | 9.8478 | 0.1380 | **16.2733** |
+
+**Scaling instances** (reproducibly generated, seed = 42 + N)
+
+| Input Scale ($N$) | Nodes ($V$) | Vehicle Cap ($W$) | Merge Sort (ms) | 0/1 Knapsack (ms) | Dijkstra (ms) | TSP NN (ms) | Total Pipeline (ms) |
+| :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **10** | 8 | 25 kg | 0.0071 | 0.0221 | 0.0225 | 0.0029 | **0.0546** |
+| **50** | 10 | 25 kg | 0.0415 | 0.0988 | 0.0550 | 0.0049 | **0.2003** |
+| **100** | 20 | 33 kg | 0.0925 | 0.2546 | 0.2172 | 0.0109 | **0.5752** |
+| **200** | 40 | 66 kg | 0.2155 | 0.9866 | 0.9922 | 0.0296 | **2.2239** |
+| **500** | 100 | 166 kg | 0.6250 | 6.3342 | 10.0396 | 0.1706 | **17.1695** |
+
+In the current run, the full four-stage pipeline on `large.json` (500 parcels, 100 nodes, $W = 150$ kg) took
+**16.27 ms**, and on the generated 500-parcel instance ($W = 166$ kg) it took **17.17 ms**. Dijkstra is still
+the most expensive stage (about 60% of the `large.json` total). Comparative benchmarks (Merge Sort vs a
+built-in baseline, 2D vs 1D Knapsack, Nearest-Neighbor vs 2-Opt, Dijkstra scaling) are reported in the
+root `README.md` and `benchmarks/results.md`.
 
 ---
 
@@ -200,7 +237,7 @@ In production distribution systems, parcel deadlines represent physical delivery
 
 ## 5. Conclusion
 
-The **Mini-Courier Planner** demonstrates how modular algorithm design enables an elegant and computationally efficient solution to an NP-hard logistics pipeline. By layering stable Merge Sort, pseudo-polynomial 0/1 Knapsack DP, priority-queued Dijkstra pathfinding, and Nearest-Neighbor TSP approximation, the system processes a 500-parcel distribution network in under **68 milliseconds**. The addition of 2-Opt local search and $A^*$ heuristic evaluation represents a direct and viable path to industrial-scale route planning.
+The **Mini-Courier Planner** demonstrates how modular algorithm design enables an elegant and computationally efficient solution to an NP-hard logistics pipeline. By layering stable Merge Sort, pseudo-polynomial 0/1 Knapsack DP, priority-queued Dijkstra pathfinding, and Nearest-Neighbor TSP approximation, in the current benchmark (Section 3.4) the system processes the 500-parcel `large.json` network (100 nodes, $W = 150$ kg) in **16.27 ms**, averaged over 5 runs timed with `time.perf_counter()`. The addition of 2-Opt local search and $A^*$ heuristic evaluation represents a direct and viable path to industrial-scale route planning.
 
 ---
 

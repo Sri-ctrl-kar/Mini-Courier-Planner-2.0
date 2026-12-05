@@ -312,7 +312,7 @@ Measured on 2026-12-05 with Python 3.13.18 (Linux container). Full data: [`bench
 | `small.json` | 10 | 7 | 25 / 25 kg | 129 | 122 km | 122 km |
 | `large.json` | 500 | 85 | 150 / 150 kg | 2914 | 259 km | 235 km |
 
-Original 4-stage pipeline on `large.json` (average of 5 trials): Merge Sort 0.62 ms, Knapsack 5.67 ms,
+Original 4-stage pipeline on `large.json` (500 parcels, 100 nodes, W = 150 kg; mean of 5 trials, `time.perf_counter()`): Merge Sort 0.62 ms, Knapsack 5.67 ms,
 Dijkstra 9.85 ms, Nearest-Neighbor 0.14 ms, **total 16.27 ms**.
 
 **A. Custom Merge Sort vs built-in baseline** (median ms)

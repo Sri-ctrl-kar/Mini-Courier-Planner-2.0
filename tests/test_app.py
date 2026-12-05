@@ -34,3 +34,5 @@ def test_pytest_section_waits_for_button(app):
     assert "pytest_result" not in app.session_state  # not executed on page load
     text = " ".join(m.value for m in app.markdown)
     assert "Automated Pytest Results" in text and "Application Validation Checks" in text
+    suites = [df.value for df in app.dataframe if "Validation" in df.value.columns]
+    assert suites and "Checks" in suites[0].columns and "Tests" not in suites[0].columns

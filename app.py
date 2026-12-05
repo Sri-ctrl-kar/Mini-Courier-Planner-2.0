@@ -840,7 +840,7 @@ def render_validation() -> None:
               ("Execution time", fmt_ms(t_ms), "ms", "whole suite", False)], "four")
 
     section("Validation suites")
-    rows = [{"Validation": r.name, "Tests": r.total, "Passed": r.passed, "Failed": r.failed,
+    rows = [{"Validation": r.name, "Checks": r.total, "Passed": r.passed, "Failed": r.failed,
              "Time (ms)": round(r.time_ms, 2), "Status": "✅ PASS" if r.status == "PASS" else "❌ FAIL",
              "Complexity": r.complexity} for r in reports]
     st.dataframe(pd.DataFrame(rows), hide_index=True, width="stretch", height=38 + 35 * len(rows),

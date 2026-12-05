@@ -1,0 +1,10 @@
+# Core algorithms use only the Python standard library.
+# Benchmark charts
+matplotlib>=3.8
+# Streamlit dashboard
+streamlit>=1.50
+plotly>=5.20
+pandas>=2.0
+numpy>=1.26
+# Tests
+pytest>=8.0

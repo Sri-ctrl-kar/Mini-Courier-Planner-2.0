@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+# Runtime workspace written by the dashboard (parcel edits, statuses, activity log)
+workspace/

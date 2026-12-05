@@ -26,6 +26,9 @@ def dijkstra(graph: Dict[int, Dict[int, int]],
         - distances: Dict mapping each node to the shortest distance from start_node.
         - predecessors: Dict mapping each node to its parent in the shortest-path tree.
     """
+    if start_node not in graph:
+        raise ValueError(f"Start node {start_node} is not in the road network")
+
     # Initialize distances to infinity and start_node distance to 0
     distances: Dict[int, int] = {node: float("inf") for node in graph}  # type: ignore
     predecessors: Dict[int, Optional[int]] = {node: None for node in graph}

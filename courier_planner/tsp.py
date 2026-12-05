@@ -84,6 +84,85 @@ def nearest_neighbor_tsp(depot: int, delivery_nodes: List[int],
     return tour_stops, full_path, total_distance
 
 
+def tour_distance(tour_stops: List[int], dist_matrix: Dict[int, Dict[int, int]]) -> int:
+    """Sum of shortest-path leg distances along a closed tour of stops. O(K)."""
+    return sum(dist_matrix[tour_stops[i]][tour_stops[i + 1]] for i in range(len(tour_stops) - 1))
+
+
+def expand_route(tour_stops: List[int],
+                 path_matrix: Dict[int, Dict[int, List[int]]]) -> List[int]:
+    """
+    Expands a sequence of delivery stops into the full junction-by-junction road
+    path by concatenating the Dijkstra shortest path of every leg.
+    """
+    if not tour_stops:
+        return []
+    full_path: List[int] = [tour_stops[0]]
+    for i in range(len(tour_stops) - 1):
+        leg_path = path_matrix[tour_stops[i]][tour_stops[i + 1]]
+        if len(leg_path) > 1:
+            full_path.extend(leg_path[1:])
+    return full_path
+
+
+def two_opt(tour_stops: List[int],
+            dist_matrix: Dict[int, Dict[int, int]],
+            max_passes: int = 1000) -> Tuple[List[int], int, int]:
+    """
+    Improves a closed tour with the 2-Opt local-search heuristic.
+
+    A 2-Opt move removes two legs (a->b) and (c->e) and reconnects the tour as
+    (a->c) and (b->e) by reversing the segment b..c. The move is applied only when
+
+        delta = d(a,c) + d(b,e) - d(a,b) - d(c,e) < 0
+
+    so the tour length strictly decreases with every accepted move and can never
+    increase. The depot stays fixed at both ends. The search stops when a full pass
+    finds no improving move (a 2-optimal tour) - this is a LOCAL optimum, not a
+    guaranteed global optimum.
+
+    The distances are Dijkstra shortest-path distances on an undirected road
+    network, so d(u, v) == d(v, u) and reversing a segment does not change the
+    length of the legs inside it.
+
+    Complexity:
+        O(K^2) per pass for K stops; the number of passes is input dependent.
+        Space: O(K).
+
+    Args:
+        tour_stops: Closed tour [depot, s1, ..., sk, depot].
+        dist_matrix: Pairwise shortest distances.
+        max_passes: Safety cap on full improvement passes.
+
+    Returns:
+        Tuple of (improved_tour, improved_distance, accepted_moves).
+    """
+    tour = list(tour_stops)
+    accepted_moves = 0
+    n = len(tour)
+    if n < 5:
+        # Fewer than 3 interior stops: every ordering is equivalent or a reversal.
+        return tour, tour_distance(tour, dist_matrix), 0
+
+    passes = 0
+    improved = True
+    while improved and passes < max_passes:
+        improved = False
+        passes += 1
+        for i in range(1, n - 2):
+            for k in range(i + 1, n - 1):
+                a, b = tour[i - 1], tour[i]
+                c, e = tour[k], tour[k + 1]
+                delta = (dist_matrix[a][c] + dist_matrix[b][e]
+                         - dist_matrix[a][b] - dist_matrix[c][e])
+                if delta < 0:
+                    tour[i:k + 1] = reversed(tour[i:k + 1])
+                    accepted_moves += 1
+                    improved = True
+
+    return tour, tour_distance(tour, dist_matrix), accepted_moves
+
+
 def print_route_summary(tour_stops: List[int], full_path: List[int],
                         total_distance: int,
                         dist_matrix: Dict[int, Dict[int, int]]) -> None:

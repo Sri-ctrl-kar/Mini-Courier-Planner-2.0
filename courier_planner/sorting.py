@@ -47,6 +47,9 @@ def merge(left: List[Parcel], right: List[Parcel]) -> List[Parcel]:
     """
     Merges two sorted lists into a single sorted list.
 
+    Stable: when neither element must precede the other, the element from the
+    left half is emitted first, so equal keys keep their original relative order.
+
     Time Complexity: O(len(left) + len(right))
     Space Complexity: O(len(left) + len(right))
     """
@@ -55,7 +58,11 @@ def merge(left: List[Parcel], right: List[Parcel]) -> List[Parcel]:
     j = 0  # Pointer for right list
 
     while i < len(left) and j < len(right):
-        if is_before(left[i], right[j]):
+        # Stability fix (v2.0): take from the LEFT half unless the right element
+        # must strictly precede it. The original test `is_before(left, right)`
+        # took the right element first when two keys were completely equal,
+        # which made the sort unstable for fully-tied records.
+        if not is_before(right[j], left[i]):
             merged.append(left[i])
             i += 1
         else:

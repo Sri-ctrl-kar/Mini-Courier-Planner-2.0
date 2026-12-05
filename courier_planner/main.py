@@ -22,16 +22,17 @@ from courier_planner.parcels import load_dataset_from_json, create_default_datas
 from courier_planner.sorting import merge_sort
 from courier_planner.knapsack import solve_knapsack
 from courier_planner.graph import compute_all_pairs_for_nodes
-from courier_planner.tsp import nearest_neighbor_tsp, print_route_summary
+from courier_planner.tsp import nearest_neighbor_tsp, print_route_summary, two_opt, expand_route
 
 
-def run_pipeline(dataset_path: str, force_print_table: bool = False) -> None:
+def run_pipeline(dataset_path: str, force_print_table: bool = False, use_two_opt: bool = False) -> None:
     """
     Executes the complete courier planning workflow.
 
     Args:
         dataset_path: Path to dataset JSON file.
         force_print_table: If True, forces printing of the DP table.
+        use_two_opt: If True, improves the Nearest-Neighbor tour with 2-Opt (v2.0).
     """
     print("\n" + "#" * 75)
     print("       MINI-COURIER PLANNER: DAA CAPSTONE OPTIMIZATION PIPELINE")
@@ -120,6 +121,18 @@ def run_pipeline(dataset_path: str, force_print_table: bool = False) -> None:
 
     print_route_summary(tour_stops, full_path, total_distance, dist_matrix)
 
+    if use_two_opt:
+        nn_distance = total_distance
+        tour_stops, total_distance, moves = two_opt(tour_stops, dist_matrix)
+        full_path = expand_route(tour_stops, path_matrix)
+        print("=" * 75)
+        print("OPTIONAL STAGE: 2-OPT LOCAL SEARCH (improves the Nearest-Neighbor tour)")
+        print("=" * 75)
+        print(f"Accepted 2-Opt moves: {moves}")
+        print(f"Nearest-Neighbor distance: {nn_distance} km -> after 2-Opt: {total_distance} km "
+              f"(improvement {nn_distance - total_distance} km)")
+        print_route_summary(tour_stops, full_path, total_distance, dist_matrix)
+
     # =========================================================================
     # FINAL SUMMARY
     # =========================================================================
@@ -151,6 +164,11 @@ def main():
         action="store_true",
         help="Force printing of the 0/1 Knapsack DP table."
     )
+    parser.add_argument(
+        "--two-opt",
+        action="store_true",
+        help="Improve the Nearest-Neighbor route with the 2-Opt heuristic."
+    )
     args = parser.parse_args()
 
     # Determine file path relative to this script
@@ -158,7 +176,7 @@ def main():
     data_filename = f"{args.dataset}.json"
     dataset_path = os.path.join(script_dir, "data", data_filename)
 
-    run_pipeline(dataset_path, force_print_table=args.table)
+    run_pipeline(dataset_path, force_print_table=args.table, use_two_opt=args.two_opt)
 
 
 if __name__ == "__main__":

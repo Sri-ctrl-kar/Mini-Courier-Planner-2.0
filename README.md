@@ -405,8 +405,8 @@ This project **extends an existing starting repository**:
 [rahulmldevai-cyber/Mini-Courier-Planner](https://github.com/rahulmldevai-cyber/Mini-Courier-Planner).
 That repository supplied the original academic foundation, which is kept intact here: the `Parcel` model and
 dataset generator, the custom Merge Sort, the 2D 0/1 Knapsack DP with its DP-table printout, Dijkstra's
-algorithm, the Nearest-Neighbor TSP, the console pipeline in `main.py`, the stage benchmark and the
-`small.json` / `large.json` datasets.
+algorithm, the Nearest-Neighbor TSP, the console pipeline in `main.py`, the stage benchmark, the
+`small.json` / `large.json` datasets, and the algorithm analysis that `report.md` is adapted from.
 
 The ideas of comparing a 1D Knapsack, validating against brute force and the benchmarking approach were
 inspired by the academic reference

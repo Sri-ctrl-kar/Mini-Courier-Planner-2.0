@@ -1,8 +1,18 @@
 # Mini-Courier Planner: Algorithmic Design, Empirical Evaluation, and Optimization Report
 
-**Author:** Shreyash (DAA Capstone Project)  
+**Author / Individual Developer:** Srikar Rayaprolu  
+**University:** K.R. Mangalam University  
+**Programme:** B.Tech CSE  
+**Course:** Design and Analysis of Algorithms (DAA) - ETCCDA302  
+**Project:** Mini Courier Planner 2.0 (Individual Capstone Project)  
 **Date:** November 2026  
-**Subject:** Design and Analysis of Algorithms (DAA)  
+
+> **Scope of this report.** Sections 1-5 analyse the four-stage algorithmic foundation (Merge Sort,
+> 0/1 Knapsack DP, Dijkstra, Nearest-Neighbor TSP) that this project inherits from its original starting
+> repository, and the text is adapted from that project's documentation (see Section 6). The figures in
+> Section 3 come from that earlier work. The version 2.0 additions (1D Knapsack, 2-Opt, the validation
+> suite, the Streamlit dashboard) and the benchmarks measured for this submission are documented in the
+> root `README.md` and in `benchmarks/`.
 
 ---
 
@@ -191,3 +201,13 @@ In production distribution systems, parcel deadlines represent physical delivery
 ## 5. Conclusion
 
 The **Mini-Courier Planner** demonstrates how modular algorithm design enables an elegant and computationally efficient solution to an NP-hard logistics pipeline. By layering stable Merge Sort, pseudo-polynomial 0/1 Knapsack DP, priority-queued Dijkstra pathfinding, and Nearest-Neighbor TSP approximation, the system processes a 500-parcel distribution network in under **68 milliseconds**. The addition of 2-Opt local search and $A^*$ heuristic evaluation represents a direct and viable path to industrial-scale route planning.
+
+---
+
+## 6. Acknowledgement
+
+This individual capstone project extends the original **Mini-Courier Planner** starting repository,
+[rahulmldevai-cyber/Mini-Courier-Planner](https://github.com/rahulmldevai-cyber/Mini-Courier-Planner).
+The original algorithm implementations, datasets and the analysis on which this report is based are the
+work of that project and its contributors, and full credit for that starting material goes to them.
+Srikar Rayaprolu's own contributions are the version 2.0 extensions listed in the root `README.md`.

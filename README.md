@@ -302,7 +302,7 @@ Results depend on the machine. Re-running `python -m courier_planner.benchmark` 
 
 ## 📊 Actual Performance Results
 
-Measured on 2026-12-05 with Python 3.13.18 (Linux container). Full data: [`benchmarks/results.md`](benchmarks/results.md),
+Measured on 2026-12-05 in a Linux container (4 vCPUs, Intel Xeon processor) with Python 3.13.18. Full data: [`benchmarks/results.md`](benchmarks/results.md),
 [`benchmarks/results.json`](benchmarks/results.json) and [`benchmarks/benchmark_run.log`](benchmarks/benchmark_run.log).
 
 **Dispatch results on the project datasets** (deterministic outputs of the pipeline)

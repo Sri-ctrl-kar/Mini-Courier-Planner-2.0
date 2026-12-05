@@ -153,7 +153,7 @@ Dispatched Manifest & Route
 
 ### 3.4 Current Benchmark Results (Mini Courier Planner 2.0, measured 2026-12-05)
 
-**Methodology:** Linux container, Python 3.13.18, `time.perf_counter()`. Each figure is the arithmetic mean
+**Methodology:** Linux container (4 vCPUs, Intel Xeon processor), Python 3.13.18, `time.perf_counter()`. Each figure is the arithmetic mean
 of 5 timed runs of the four algorithm stages. Datasets are loaded or generated before timing starts. Source:
 `benchmarks/benchmark_run.log`, produced by `python -m courier_planner.benchmark`.
 
@@ -189,14 +189,48 @@ root `README.md` and `benchmarks/results.md`.
 | Strategy | Paradigm | Time Complexity | Optimality Guarantee | Best Use Case |
 | :--- | :--- | :--- | :--- | :--- |
 | **Nearest-Neighbor (Current)** | Greedy Heuristic | $O(K^2)$ | $O(\log K)$ approximation | Ultra-fast initial route generation ($< 1 \text{ ms}$). |
-| **2-Opt Local Search** | Iterative Improvement | $O(K^2 \text{ per pass})$ | Local optimum (eliminates edge crossings) | Post-processing heuristic: improves NN tours by 8–15% in $< 5 \text{ ms}$. |
+| **2-Opt Local Search** | Iterative Improvement | $O(K^2 \text{ per pass})$ | Local optimum (eliminates edge crossings) | Post-processing heuristic applied to the NN tour; never lengthens it. The improvement depends on the graph and the initial route (0–13.0% measured in Section 4.1); no fixed percentage or time is guaranteed. |
 | **Christofides-Serdyukov** | MST + Matching | $O(K^3)$ | Guaranteed $\le 1.5 \times \text{OPT}$ | Metric TSP requiring certified worst-case quality. |
 | **Held-Karp Exact DP** | Dynamic Programming | $O(K^2 2^K)$ | Global Optimum | Small instances ($K \le 20$). |
 
 #### Implementing 2-Opt Post-Processing
 Nearest-Neighbor often produces self-crossing paths when returning to the depot. A **2-Opt** pass tests every pair of non-adjacent tour edges $(u_i, u_{i+1})$ and $(u_j, u_{j+1})$. If reversing the sub-tour segment between $i+1$ and $j$ reduces cumulative distance:
 $$\Delta D = \big(\text{dist}(u_i, u_j) + \text{dist}(u_{i+1}, u_{j+1})\big) - \big(\text{dist}(u_i, u_{i+1}) + \text{dist}(u_j, u_{j+1})\big) < 0$$
-then the segment is reversed. Repeating until no negative $\Delta D$ exists yields a 2-optimal tour in milliseconds.
+then the segment is reversed. Repeating until no negative $\Delta D$ exists yields a 2-optimal (locally optimal)
+tour. Because a move is accepted only when $\Delta D < 0$, 2-Opt never makes the tour longer. How much it
+shortens the tour, and how long it takes, depend on the road graph and on the initial Nearest-Neighbor route.
+When the initial route has no improving pair of edges, the improvement is zero. No fixed improvement percentage
+or run time can be guaranteed, and the result is not guaranteed to be the global optimum.
+
+#### Measured 2-Opt results (current run, 2026-12-05)
+
+*Validation instances* (`python -m courier_planner.validation`; route = Nearest-Neighbor tour over the parcels
+selected by the 0/1 Knapsack):
+
+| Instance | Nearest-Neighbor | After 2-Opt | Improvement | Accepted moves |
+| :--- | :---: | :---: | :---: | :---: |
+| `small.json` (10 parcels, 8 nodes, $W = 25$ kg) | 122 km | 122 km | 0 km (0%) | 0 |
+| `large.json` (500 parcels, 100 nodes, $W = 150$ kg) | 259 km | 235 km | 24 km (9.3%) | 15 |
+| Generated $N = 20$, $V = 12$, $W = 40$ | 89 km | 89 km | 0 km (0%) | 0 |
+| Generated $N = 60$, $V = 30$, $W = 80$ | 160 km | 156 km | 4 km (2.5%) | 1 |
+| Generated $N = 120$, $V = 50$, $W = 120$ | 230 km | 200 km | 30 km (13.0%) | 9 |
+| Generated $N = 300$, $V = 80$, $W = 200$ | 259 km | 236 km | 23 km (8.9%) | 9 |
+
+*Benchmark C* (`benchmarks/results.json`): $K$ random stops on one generated 150-node graph ($E \approx 4V$),
+Dijkstra distance matrix precomputed and not timed, 1 warm-up call then 7 timed calls with
+`time.perf_counter()`, median reported, Linux container (4 vCPUs, Intel Xeon processor), Python 3.13.18. The time column covers
+Nearest-Neighbor and 2-Opt together.
+
+| Stops ($K$) | Nearest-Neighbor | After 2-Opt | Improvement | NN + 2-Opt median time |
+| :---: | :---: | :---: | :---: | :---: |
+| 10 | 211 km | 202 km | 4.3% | 0.019 ms |
+| 25 | 426 km | 403 km | 5.4% | 0.135 ms |
+| 50 | 601 km | 533 km | 11.3% | 0.641 ms |
+| 75 | 836 km | 756 km | 9.6% | 1.149 ms |
+| 100 | 925 km | 856 km | 7.5% | 2.606 ms |
+
+Across these 11 measured instances the improvement ranged from 0% to 13.0%. These figures describe these
+inputs on this machine only and should not be read as a general guarantee.
 
 ---
 

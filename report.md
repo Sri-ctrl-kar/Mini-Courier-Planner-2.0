@@ -251,13 +251,28 @@ In an expanded system with GPS coordinates, substituting Dijkstra with **$A^*$**
 | Knapsack Method | Exact/Approx | Time Complexity | Space Complexity | Practical Trade-off |
 | :--- | :--- | :--- | :--- | :--- |
 | **0/1 DP (Current)** | Exact | $O(N \cdot W)$ | $O(N \cdot W)$ (or $O(W)$) | Optimal value; suitable for integer capacities. |
-| **Greedy Ratio ($v_i/w_i$)** | 2-Approximation | $O(N \log N)$ | $O(1)$ | Near-instantaneous; optimal for Fractional Knapsack; guaranteed $\ge 50\%$ optimal for 0/1. |
+| **Greedy Ratio ($v_i/w_i$)** | Heuristic (no guarantee) | $O(N \log N)$ | $O(N)$ for the sorted order | Optimal for the *fractional* knapsack only. For 0/1 it has no constant-factor guarantee (see below); the $\ge 50\%$ bound needs the modified greedy that also considers the best single item. |
 | **Branch and Bound** | Exact | $O(2^N)$ worst case | $O(N)$ | Fast for large $W$ where $N \cdot W$ exceeds memory, pruning via fractional upper bounds. |
 
-#### Empirical Ratio Comparison
-For the small dataset ($W = 25$):
-- **0/1 DP Optimum:** Value = **129** (utilizes 25 kg).
-- **Greedy Density Heuristic:** Sorting items by $v_i / w_i$ yields Value = **124** (utilizes 24 kg), reaching **96.1% of global optimum** in negligible time.
+#### Empirical Ratio Comparison (`small.json` only)
+**Instance:** `small.json`, all 10 parcels, vehicle capacity $W = 25$ kg. Both methods use exactly the same
+parcels and capacity.
+
+**Method:** the greedy heuristic sorts parcels by priority density $v_i / w_i$ (highest first) and loads each
+parcel that still fits. The optimum is the 2D DP result from `knapsack.py`; the 1D DP and an exhaustive
+search over all $2^{10}$ subsets give the same value. The result is the same for every tie-breaking order
+and whether the greedy skips or stops at the first parcel that does not fit. The test
+`tests/test_greedy_claim.py` recomputes it.
+
+- **0/1 DP Optimum:** Value = **129** (parcels 2, 4, 5, 7, 8, 9, 10; uses 25 kg).
+- **Greedy Density Heuristic:** Value = **124** (parcels 1, 2, 4, 5, 7, 8, 9; uses 21 kg).
+- **Ratio:** $\text{greedy value} / \text{optimal value} = 124 / 129 = 96.1\%$.
+
+This ratio describes this one 10-parcel instance only; it is not a general property of the greedy heuristic.
+On 0/1 Knapsack the plain density greedy can be arbitrarily worse than the optimum. For example, with
+$W = 100$, parcel A ($w = 1$, $v = 2$) and parcel B ($w = 100$, $v = 100$), greedy loads A first (density 2),
+B no longer fits, and the result is 2 instead of the optimal 100. This is why the pipeline uses the exact
+0/1 DP for cargo selection.
 
 ---
 

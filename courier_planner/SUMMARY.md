@@ -222,7 +222,7 @@ Total Round-Trip Distance: 122 km
 2. **Shortest Path: Dijkstra vs. $A^*$ Search:**
    - Incorporating GPS Euclidean/Haversine distance heuristics $h(u) \le d^*(u, \text{goal})$ reduces explored search space by up to 80%.
 3. **Knapsack: 0/1 DP vs. Greedy Density:**
-   - Sorting by $v_i / w_i$ provides a fast 2-approximation in $O(N \log N)$ and $O(1)$ auxiliary space, achieving 96.1% of global optimum on the benchmark dataset.
+   - Sorting by $v_i / w_i$ gives a fast $O(N \log N)$ heuristic, but for 0/1 Knapsack it has no constant-factor guarantee and can be arbitrarily worse than the optimum (the $\ge 50\%$ bound needs the modified greedy that also considers the best single item). On `small.json` only (10 parcels, $W = 25$ kg, same parcels and capacity as the DP), it loads 124 points in 21 kg against the 2D DP optimum of 129 points: $124 / 129 = 96.1\%$. This single-instance result is not a general guarantee. See `report.md`, Section 4.3, and `tests/test_greedy_claim.py`.
 4. **Logistics Domain Extension:**
    - Transitioning from independent Knapsack + TSP to the integrated **Vehicle Routing Problem with Time Windows (VRPTW)** with arrival time penalties.
 

@@ -165,7 +165,7 @@ Mini-Courier-Planner-2.0/
 │   ├── benchmark_run.log          # Console output of the benchmark run
 │   ├── benchmark_comparison.png   # Charts A–D
 │   └── knapsack_2d_vs_1d.png      # 2D vs 1D memory chart
-├── tests/                         # pytest suite (67 tests)
+├── tests/                         # pytest suite (71 tests)
 ├── screenshots/                   # Real screenshots of the running app
 ├── report.md, runtime.png         # Original report and stage-runtime chart
 ├── requirements.txt
@@ -245,7 +245,7 @@ python -m courier_planner.benchmark
 python -m pytest -v
 ```
 
-The suite has **67 tests** in six files, and all 67 passed in this session (`67 passed in 3.73s`):
+The suite has **71 tests** in seven files, and all 71 passed in the latest run (`71 passed in 6.98s`):
 
 | File | Tests | Covers |
 |---|---:|---|
@@ -255,6 +255,7 @@ The suite has **67 tests** in six files, and all 67 passed in this session (`67 
 | `test_store.py` | 9 | Parcel CRUD, duplicate IDs, invalid weights/deadline/destination, JSON round trip, rejecting duplicate IDs on load, CSV/JSON export |
 | `test_validation_benchmark_pipeline.py` | 4 | Full validation suite, quick benchmark run, original CLI pipeline (small, large, `--two-opt`), validation CLI |
 | `test_app.py` | 2 | All seven dashboard pages render without exceptions; 2-Opt toggle and capacity slider |
+| `test_greedy_claim.py` | 4 | Reproduces the greedy vs optimal Knapsack ratio documented in `report.md` (124 / 129 on `small.json`) and shows plain density greedy has no constant-factor guarantee |
 
 ### Algorithm validation results
 
@@ -422,7 +423,7 @@ No code was copied from it.
 - Timed reusable pipeline (`planner.py`), parcel workspace with CRUD, JSON persistence and exports (`store.py`).
 - Validation suite (`validation.py`): brute force, Floyd–Warshall reference, route validator, 2-Opt monotonicity.
 - Comparative benchmark suite with averages, medians and `tracemalloc` memory (`benchmark.py`).
-- pytest suite (67 tests), real application screenshots and this documentation.
+- pytest suite (71 tests), real application screenshots and this documentation.
 
 ## 📄 License
 
